@@ -1,49 +1,97 @@
+# my-tetris
+
+A Tetris game for the browser, written in Rust and compiled to WebAssembly.
+
+The game logic (blocks, movement, rotation, line clearing and scoring) lives in
+Rust. A small JavaScript frontend draws the board on a `<canvas>`, handles the
+keyboard and plays the sound effects.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| `A` | Move left |
+| `D` | Move right |
+| `S` | Move down one row |
+| `W` | Drop to the bottom |
+| `J` | Rotate |
+
+The board is 10 columns by 30 rows, and blocks fall one row per second. The next
+block is shown beside the board.
+
+## Scoring
+
+| Lines cleared at once | Points |
+| --- | --- |
+| 1 | 10 |
+| 2 | 40 |
+| 3 | 90 |
+| 4 | 160 |
+
+There is no game-over screen yet. Reload the page to start a new game.
+
+## Build and run
+
 Requires the latest stable Rust and Node.js >= 18.12.
+
+Install the tools (one time):
 
 ```
 rustup target add wasm32-unknown-unknown
 cargo install wasm-pack
-
-wasm-pack build
-
-cd www
-npm install // one time
-npm run dev  // http://localhost:8080
 ```
 
-Run the tests in a headless browser:
+Compile the Rust code to WebAssembly. This generates the `pkg/` directory, which
+the frontend depends on, so run it before `npm install`:
+
+```
+wasm-pack build
+```
+
+Start the frontend:
+
+```
+cd www
+npm install   # one time
+npm run dev
+```
+
+Then open <http://localhost:8080>.
+
+To generate static files in `www/dist/` instead, run `npm run build` in `www/`.
+
+## Tests
+
+Run the tests in a headless browser (requires Firefox):
 
 ```
 wasm-pack test --headless --firefox
 ```
 
+## Project layout
 
-<div align="center">
+```
+src/lib.rs             Game logic, exported to JavaScript as `Game`
+tests/web.rs           Browser tests
+benches/benches.rs     Benchmark for a game tick
+www/index.js           Rendering, keyboard input and sound
+www/index.html         Page layout
+www/webpack.config.js  Frontend bundling
+```
 
-  <h1><code>wasm_game_of_life</code></h1>
+## How it works
 
-  <strong>Conway's Game of Life in Rust and WebAssembly</strong>
+`Game` keeps the board in Rust. On every tick, JavaScript calls `game.draw(1)`,
+which writes one color code per cell into a buffer, moves the current block down
+a row and returns a pointer to the buffer. JavaScript reads the buffer directly
+from WebAssembly memory and paints it on the canvas.
 
-  <p>
-    <a href="https://travis-ci.org/rustwasm/wasm_game_of_life"><img src="https://img.shields.io/azure-devops/build/rustwasm/gloo/6.svg?style=flat-square" alt="Build Status" /></a>
-  </p>
+## Credits
 
-  <h3>
-    <a href="https://github.com/rustwasm/book/blob/master/CONTRIBUTING.md">Contributing</a>
-    <span> | </span>
-    <a href="https://discordapp.com/channels/442252698964721669/443151097398296587">Chat</a>
-  </h3>
+- Block rotation is adapted from [xuu/wasm-tetris](https://github.com/xuu/wasm-tetris).
+- The project started from the [Rust and WebAssembly tutorial](https://rustwasm.github.io/book/game-of-life/introduction.html).
 
-  <sub>Built with 🦀🕸 by <a href="https://rustwasm.github.io/">The Rust and WebAssembly Working Group</a></sub>
-</div>
+## License
 
-## About
-
-This repository contains the complete code for the Rust and WebAssembly
-tutorial. The tutorial builds increasingly featureful implementations of
-[Conway's Game of Life][game-of-life].
-
-### [Read the tutorial here!][tutorial]
-
-[game-of-life]: https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life
-[tutorial]: https://rustwasm.github.io/book/game-of-life/introduction.html
+Licensed under either the [Apache License 2.0](LICENSE_APACHE) or the
+[MIT license](LICENSE_MIT), at your option.
