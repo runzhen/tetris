@@ -5,6 +5,8 @@ const CELL_SIZE = 20;
 const tetris_canvas = document.getElementById('tetris-canvas');
 const dashboar_canvas = document.getElementById('dashboard');
 const score = document.getElementById('score');
+const pause_button = document.getElementById('pause');
+const restart_button = document.getElementById('restart');
 const CELL_COL_NUM = 10;
 const CELL_ROW_NUM = 30;
 
@@ -100,6 +102,10 @@ const music = {};
 })();
 
 document.addEventListener('keypress', (e) => {
+  if (paused) {
+    return;
+  }
+
   switch (e.code) {
     case 'KeyA':
       //console.log('Left');
@@ -238,6 +244,23 @@ function draw(step) {
 
 const tick_delay = 1000;
 let last_tick = null;
+let paused = false;
+
+function set_paused(value) {
+  paused = value;
+  pause_button.innerText = paused ? 'Start' : 'Pause';
+  // restart the delay, so the block doesn't fall right after resuming
+  last_tick = null;
+}
+
+pause_button.addEventListener('click', () => set_paused(!paused));
+
+restart_button.addEventListener('click', () => {
+  game.free();
+  game = wasm.Game.new(CELL_ROW_NUM, CELL_COL_NUM);
+  set_paused(false);
+  draw(0);
+});
 
 function tick(timestamp) {
   if (!last_tick) {
@@ -245,7 +268,7 @@ function tick(timestamp) {
   }
 
   let progress = timestamp - last_tick;
-  if (progress > tick_delay) {
+  if (!paused && progress > tick_delay) {
     last_tick = timestamp;
     draw(1);
   }

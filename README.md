@@ -18,6 +18,9 @@ keyboard and plays the sound effects.
 | `W` | Drop to the bottom |
 | `J` | Rotate |
 
+The game starts as soon as the page opens. Use the **Pause** / **Start** button to
+pause and resume, and **Restart** to clear the board and score.
+
 The board is 10 columns by 30 rows, and blocks fall one row per second. The next
 block is shown beside the board.
 
@@ -30,7 +33,7 @@ block is shown beside the board.
 | 3 | 90 |
 | 4 | 160 |
 
-There is no game-over screen yet. Reload the page to start a new game.
+There is no game-over screen yet. Click **Restart** to start a new game.
 
 ## Build and run
 
