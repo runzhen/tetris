@@ -12,10 +12,10 @@ keyboard and plays the sound effects.
 
 | Key | Action |
 | --- | --- |
-| `A` | Move left |
-| `D` | Move right |
-| `S` | Move down one row |
-| `W` | Drop to the bottom |
+| `A` or `←` | Move left |
+| `D` or `→` | Move right |
+| `S` or `↓` | Move down one row |
+| `W` or `↑` | Drop to the bottom |
 | `J` | Rotate |
 
 The game starts as soon as the page opens. Use the **Pause** / **Start** button to
@@ -33,7 +33,8 @@ block is shown beside the board.
 | 3 | 90 |
 | 4 | 160 |
 
-There is no game-over screen yet. Click **Restart** to start a new game.
+The game ends when the stack reaches the top of the board. Click **Restart** to
+start a new game.
 
 ## Build and run
 

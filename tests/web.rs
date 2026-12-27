@@ -63,3 +63,30 @@ fn rotating_at_the_top_stays_on_the_board() {
         }
     }
 }
+
+#[wasm_bindgen_test]
+fn game_stops_when_the_stack_reaches_the_top() {
+    // Blocks are random, so play enough games to cover the different endings.
+    for _ in 0..200 {
+        let mut game = Game::new(ROWS, COLS);
+        game.drop();
+        assert!(!game.is_game_over());
+
+        // Every block lands in the same columns, so each one raises the stack.
+        for _ in 0..ROWS {
+            game.drop();
+        }
+        assert!(game.is_game_over());
+
+        let next = game.next_block();
+        let board = screen(&mut game, 0);
+        assert_eq!(filled(&board) % 4, 0);
+
+        game.move_left();
+        game.move_right();
+        game.rotate();
+        game.drop();
+        assert_eq!(screen(&mut game, 1), board);
+        assert_eq!(game.next_block(), next);
+    }
+}

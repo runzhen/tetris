@@ -8,6 +8,11 @@ fn game_ticks(c: &mut Criterion) {
     let mut game = Game::new(30, 10);
 
     c.bench_function("game_ticks", |b| {
-        b.iter(|| game.draw(1));
+        b.iter(|| {
+            if game.is_game_over() {
+                game = Game::new(30, 10);
+            }
+            game.draw(1)
+        });
     });
 }

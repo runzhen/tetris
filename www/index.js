@@ -7,6 +7,7 @@ const dashboar_canvas = document.getElementById('dashboard');
 const score = document.getElementById('score');
 const pause_button = document.getElementById('pause');
 const restart_button = document.getElementById('restart');
+const game_over_message = document.getElementById('game-over');
 const CELL_COL_NUM = 10;
 const CELL_ROW_NUM = 30;
 
@@ -101,19 +102,32 @@ const music = {};
   req.send();
 })();
 
-document.addEventListener('keypress', (e) => {
-  if (paused) {
+// arrow keys don't trigger keypress
+document.addEventListener('keydown', (e) => {
+  if (paused || game.is_game_over()) {
     return;
+  }
+
+  // leave browser shortcuts like Ctrl+W alone
+  if (e.ctrlKey || e.metaKey || e.altKey) {
+    return;
+  }
+
+  // don't scroll the page
+  if (e.code.startsWith('Arrow')) {
+    e.preventDefault();
   }
 
   switch (e.code) {
     case 'KeyA':
+    case 'ArrowLeft':
       //console.log('Left');
       game.move_left();
       draw(0);
       music.move();
       break;
     case 'KeyD':
+    case 'ArrowRight':
       game.move_right();
       //console.log('Right');
       draw(0);
@@ -126,11 +140,13 @@ document.addEventListener('keypress', (e) => {
       music.rotate();
       break;
     case 'KeyS':
+    case 'ArrowDown':
       //console.log('Down');
       game.move_down();
       draw(1);
       break;
     case 'KeyW':
+    case 'ArrowUp':
       //console.log('Down');
       game.drop();
       draw(1);
@@ -240,6 +256,14 @@ function draw(step) {
 
   score.innerText = game.get_score();
 
+  if (game.is_game_over()) {
+    game_over_message.hidden = false;
+    pause_button.disabled = true;
+    // the sounds may not be loaded
+    if (music.gameover) {
+      music.gameover();
+    }
+  }
 }
 
 const tick_delay = 1000;
@@ -258,6 +282,8 @@ pause_button.addEventListener('click', () => set_paused(!paused));
 restart_button.addEventListener('click', () => {
   game.free();
   game = wasm.Game.new(CELL_ROW_NUM, CELL_COL_NUM);
+  game_over_message.hidden = true;
+  pause_button.disabled = false;
   set_paused(false);
   draw(0);
 });
@@ -268,7 +294,7 @@ function tick(timestamp) {
   }
 
   let progress = timestamp - last_tick;
-  if (!paused && progress > tick_delay) {
+  if (!paused && !game.is_game_over() && progress > tick_delay) {
     last_tick = timestamp;
     draw(1);
   }

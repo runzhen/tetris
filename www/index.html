@@ -24,6 +24,27 @@
       display: block;
     }
 
+    #board {
+      position: relative;
+    }
+
+    #game-over {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 160px;
+      padding: 16px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #ffffff;
+      text-align: center;
+    }
+
+    #game-over p {
+      margin: 8px 0 0;
+    }
+
     #sidebar {
       display: flex;
       flex-direction: column;
@@ -53,6 +74,10 @@
       cursor: pointer;
     }
 
+    #buttons button:disabled {
+      cursor: default;
+    }
+
     #controls td {
       padding: 4px 12px 4px 0;
     }
@@ -72,7 +97,13 @@
 
 <body>
   <div id="game">
-    <canvas id="tetris-canvas"></canvas>
+    <div id="board">
+      <canvas id="tetris-canvas"></canvas>
+      <div id="game-over" hidden>
+        <b>Game over</b>
+        <p>Click Restart to play again</p>
+      </div>
+    </div>
 
     <div id="sidebar">
       <div>
@@ -93,10 +124,10 @@
       <div id="controls">
         <b>Controls</b>
         <table>
-          <tr><td><kbd>A</kbd></td><td>Move left</td></tr>
-          <tr><td><kbd>D</kbd></td><td>Move right</td></tr>
-          <tr><td><kbd>S</kbd></td><td>Move down</td></tr>
-          <tr><td><kbd>W</kbd></td><td>Drop to bottom</td></tr>
+          <tr><td><kbd>A</kbd> <kbd>&larr;</kbd></td><td>Move left</td></tr>
+          <tr><td><kbd>D</kbd> <kbd>&rarr;</kbd></td><td>Move right</td></tr>
+          <tr><td><kbd>S</kbd> <kbd>&darr;</kbd></td><td>Move down</td></tr>
+          <tr><td><kbd>W</kbd> <kbd>&uarr;</kbd></td><td>Drop to bottom</td></tr>
           <tr><td><kbd>J</kbd></td><td>Rotate</td></tr>
         </table>
       </div>

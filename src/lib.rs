@@ -120,6 +120,10 @@ impl Game {
 
     // move the block down
     pub fn move_down(&mut self, delta: i32) -> bool {
+        if self.game_over {
+            return false;
+        }
+
         let mut new_coords = self.current.coords.clone();
         for c in new_coords.iter_mut() {
             c.0 += delta;
@@ -138,6 +142,10 @@ impl Game {
 
     // move the block to left
     pub fn move_left(&mut self) -> bool {
+        if self.game_over {
+            return false;
+        }
+
         let mut new_coords = self.current.coords.clone();
         for c in new_coords.iter_mut() {
             c.1 -= 1;
@@ -154,6 +162,10 @@ impl Game {
 
     // move the block to right
     pub fn move_right(&mut self) -> bool {
+        if self.game_over {
+            return false;
+        }
+
         let mut new_coords = self.current.coords.clone();
         for c in new_coords.iter_mut() {
             c.1 += 1;
@@ -211,6 +223,12 @@ impl Game {
 
             self.clean_up_lines();
 
+            // the stack reached the top, or left no room for the next block
+            if self.matrix[0].iter().any(|c| c.fill) || !self.can_move(&self.next.coords) {
+                self.game_over = true;
+                return;
+            }
+
             self.current = self.next;
             self.next = Block::random(0);
         }
@@ -218,6 +236,10 @@ impl Game {
 
     // copy from https://github.com/xuu/wasm-tetris.git
     pub fn rotate(&mut self) {
+        if self.game_over {
+            return;
+        }
+
         for dx in [0, -1, 1, -2, 2].iter() {
             let mut new_coords = self.current.coords.clone();
             // rotate origin
@@ -295,21 +317,39 @@ impl Game {
         self.play_clean_audio = 0;
     }
 
-    pub fn draw(&mut self, delta: i32) -> *const u8 {
+    fn render(&mut self) {
         for row in 0..self.rows {
             for col in 0..self.cols {
                 self.screen[row * self.cols + col] = self.matrix[row][col].color_code.clone();
             }
         }
 
+        // once the game is over, the last block is already part of the matrix
+        if self.game_over {
+            return;
+        }
+
         for (x, y) in self.current.coords.iter() {
             let idx = (*x as usize * self.cols + *y as usize) as usize;
             self.screen[idx] = self.current.color_code;
         }
+    }
+
+    pub fn draw(&mut self, delta: i32) -> *const u8 {
+        self.render();
 
         self.move_down(delta);
 
+        // nothing is drawn after the game ends, so show the final board now
+        if self.game_over {
+            self.render();
+        }
+
         self.screen.as_ptr()
+    }
+
+    pub fn is_game_over(&self) -> bool {
+        return self.game_over;
     }
 
     // return next block id, start from 1
