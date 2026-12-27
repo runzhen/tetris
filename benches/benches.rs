@@ -1,13 +1,13 @@
-#![feature(test)]
+#![cfg(target_arch = "wasm32")]
 
-extern crate test;
-extern crate wasm_game_of_life;
+use my_tetris::Game;
+use wasm_bindgen_test::{wasm_bindgen_bench, Criterion};
 
-#[bench]
-fn universe_ticks(b: &mut test::Bencher) {
-    let mut universe = wasm_game_of_life::Universe::new();
+#[wasm_bindgen_bench]
+fn game_ticks(c: &mut Criterion) {
+    let mut game = Game::new(30, 10);
 
-    b.iter(|| {
-        universe.tick();
+    c.bench_function("game_ticks", |b| {
+        b.iter(|| game.draw(1));
     });
 }

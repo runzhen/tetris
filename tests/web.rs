@@ -2,47 +2,64 @@
 
 #![cfg(target_arch = "wasm32")]
 
-extern crate wasm_bindgen_test;
+use my_tetris::Game;
 use wasm_bindgen_test::*;
-
-extern crate wasm_game_of_life;
-use wasm_game_of_life::Universe;
 
 wasm_bindgen_test_configure!(run_in_browser);
 
-#[wasm_bindgen_test]
-fn pass() {
-    assert_eq!(1 + 1, 2);
+const ROWS: usize = 30;
+const COLS: usize = 10;
+
+// `draw` returns a pointer to the screen buffer owned by `game`.
+fn screen(game: &mut Game, delta: i32) -> Vec<u8> {
+    let ptr = game.draw(delta);
+    unsafe { std::slice::from_raw_parts(ptr, ROWS * COLS) }.to_vec()
 }
 
-#[cfg(test)]
-pub fn input_spaceship() -> Universe {
-    let mut universe = Universe::new();
-    universe.set_width(6);
-    universe.set_height(6);
-    universe.set_cells(&[(1,2), (2,3), (3,1), (3,2), (3,3)]);
-    universe
-}
-
-#[cfg(test)]
-pub fn expected_spaceship() -> Universe {
-    let mut universe = Universe::new();
-    universe.set_width(6);
-    universe.set_height(6);
-    universe.set_cells(&[(2,1), (2,3), (3,2), (3,3), (4,2)]);
-    universe
+fn filled(cells: &[u8]) -> usize {
+    cells.iter().filter(|&&c| c != 0).count()
 }
 
 #[wasm_bindgen_test]
-pub fn test_tick() {
-    // Let's create a smaller Universe with a small spaceship to test!
-    let mut input_universe = input_spaceship();
+fn new_game_draws_one_block() {
+    let mut game = Game::new(ROWS, COLS);
 
-    // This is what our spaceship should look like
-    // after one tick in our universe.
-    let expected_universe = expected_spaceship();
+    assert_eq!(filled(&screen(&mut game, 0)), 4);
+    assert!((1..=7).contains(&game.next_block()));
+    assert_eq!(game.get_score(), 0);
+}
 
-    //// Call `tick` and then see if the cells in the `Universe`s are the same.
-    input_universe.tick();
-    assert_eq!(&input_universe.get_cells(), &expected_universe.get_cells());
+#[wasm_bindgen_test]
+fn tick_moves_block_down_one_row() {
+    let mut game = Game::new(ROWS, COLS);
+
+    let before = screen(&mut game, 1);
+    let after = screen(&mut game, 0);
+
+    assert_eq!(after[COLS..], before[..(ROWS - 1) * COLS]);
+}
+
+#[wasm_bindgen_test]
+fn dropped_block_settles_and_next_block_spawns() {
+    let mut game = Game::new(ROWS, COLS);
+    let next = game.next_block();
+
+    game.drop();
+    let cells = screen(&mut game, 0);
+
+    assert_eq!(filled(&cells[(ROWS - 4) * COLS..]), 4);
+    let spawned: Vec<u8> = cells[..4 * COLS].iter().copied().filter(|&c| c != 0).collect();
+    assert_eq!(spawned, [next; 4]);
+}
+
+#[wasm_bindgen_test]
+fn rotating_at_the_top_stays_on_the_board() {
+    // Blocks are random, so play enough games to cover every shape.
+    for _ in 0..200 {
+        let mut game = Game::new(ROWS, COLS);
+        for _ in 0..4 {
+            game.rotate();
+            assert_eq!(filled(&screen(&mut game, 0)), 4);
+        }
+    }
 }

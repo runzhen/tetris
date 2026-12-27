@@ -1,5 +1,5 @@
 import * as wasm from "my-tetris";
-import { memory } from "my-tetris/my_tetris_bg";
+import { memory } from "my-tetris/my_tetris_bg.wasm";
 
 const CELL_SIZE = 20;
 const tetris_canvas = document.getElementById('tetris-canvas');
@@ -248,7 +248,6 @@ function tick(timestamp) {
   if (progress > tick_delay) {
     last_tick = timestamp;
     draw(1);
-    requestAnimationFrame(tick);
   }
 
   //draw();

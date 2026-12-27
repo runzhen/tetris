@@ -175,8 +175,8 @@ impl Game {
                 return false;
             }
 
-            // block at the button
-            if c.0 > self.rows as i32 - 1 {
+            // block above the top or at the bottom
+            if c.0 < 0 || c.0 > self.rows as i32 - 1 {
                 return false;
             }
 

@@ -1,16 +1,20 @@
+Requires the latest stable Rust and Node.js >= 18.12.
+
 ```
-curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-
-cargo install cargo-generate
-
-sudo apt install nodejs
-sudo apt install npm
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
 
 wasm-pack build
 
+cd www
 npm install // one time
-npm run dev
+npm run dev  // http://localhost:8080
+```
 
+Run the tests in a headless browser:
+
+```
+wasm-pack test --headless --firefox
 ```
 
 
