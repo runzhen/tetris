@@ -6,42 +6,86 @@
   <title>Hello wasm-pack!</title>
   <style>
     body {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      margin: 0;
+      min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    #fps {
-      white-space: pre;
+    #game {
+      display: flex;
+      gap: 40px;
+      padding: 20px;
+    }
+
+    #tetris-canvas,
+    #dashboard {
+      display: block;
+    }
+
+    #sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      padding-top: 50px;
+    }
+
+    #dashboard,
+    #score,
+    #controls table {
+      margin: 8px 0 0;
+    }
+
+    #score {
+      min-height: 1.2em;
+    }
+
+    #controls td {
+      padding: 4px 12px 4px 0;
+    }
+
+    kbd {
+      display: inline-block;
+      min-width: 1.2em;
+      padding: 2px 6px;
+      border: 1px solid #999;
+      border-radius: 4px;
+      background: #eeeeee;
       font-family: monospace;
+      text-align: center;
     }
   </style>
 </head>
 
 <body>
-  <div id='d1' style="position:absolute; top:100px; left:100px;">
+  <div id="game">
     <canvas id="tetris-canvas"></canvas>
-  </div>
-  <div id='d2' style="position:absolute; top:150px; left:400px;">
-    <b> Next block </b>
-    </br>
-    <canvas id="dashboard"></canvas>
+
+    <div id="sidebar">
+      <div>
+        <b>Next block</b>
+        <canvas id="dashboard"></canvas>
+      </div>
+
+      <div>
+        <b>Score:</b>
+        <p id="score"></p>
+      </div>
+
+      <div id="controls">
+        <b>Controls</b>
+        <table>
+          <tr><td><kbd>A</kbd></td><td>Move left</td></tr>
+          <tr><td><kbd>D</kbd></td><td>Move right</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Move down</td></tr>
+          <tr><td><kbd>W</kbd></td><td>Drop to bottom</td></tr>
+          <tr><td><kbd>J</kbd></td><td>Rotate</td></tr>
+        </table>
+      </div>
+    </div>
   </div>
 
-  <div id='d3' style="position:absolute; top:300px; left:400px;">
-    <b> Score: </b>
-    <p id="score"> </p>
-  </div>
-
-
-
-  </div>
   <script src="./bootstrap.js"></script>
 </body>
 
