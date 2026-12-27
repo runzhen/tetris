@@ -2,6 +2,8 @@
 
 A Tetris game for the browser, written in Rust and compiled to WebAssembly.
 
+**[Play it online](https://runzhen.github.io/tetris/)**
+
 The game logic (blocks, movement, rotation, line clearing and scoring) lives in
 Rust. A small JavaScript frontend draws the board on a `<canvas>`, handles the
 keyboard and plays the sound effects.
@@ -67,6 +69,11 @@ Run the tests in a headless browser (requires Firefox):
 ```
 wasm-pack test --headless --firefox
 ```
+
+## Deployment
+
+Every push to `main` builds the game and publishes it to GitHub Pages, using
+[pages.yml](.github/workflows/pages.yml).
 
 ## Project layout
 
