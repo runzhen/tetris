@@ -1,8 +1,6 @@
-# my-tetris
+# My Tetris (俄罗斯方块)
 
-A Tetris game for the browser, written in Rust and compiled to WebAssembly.
-
-**[Play it online](https://runzhen.github.io/tetris/)**
+A [Tetris game](https://en.wikipedia.org/wiki/Tetris) for the browser, written in Rust and compiled to WebAssembly.
 
 The game logic (blocks, movement, rotation, line clearing and scoring) lives in
 Rust. A small JavaScript frontend draws the board on a `<canvas>`, handles the
