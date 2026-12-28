@@ -20,7 +20,8 @@
     }
 
     #tetris-canvas,
-    #dashboard {
+    #dashboard,
+    #hold {
       display: block;
     }
 
@@ -52,7 +53,13 @@
       padding-top: 50px;
     }
 
+    #previews {
+      display: flex;
+      gap: 32px;
+    }
+
     #dashboard,
+    #hold,
     #score,
     #controls table {
       margin: 8px 0 0;
@@ -106,9 +113,15 @@
     </div>
 
     <div id="sidebar">
-      <div>
-        <b>Next block</b>
-        <canvas id="dashboard"></canvas>
+      <div id="previews">
+        <div>
+          <b>Next block</b>
+          <canvas id="dashboard"></canvas>
+        </div>
+        <div>
+          <b>Hold block</b>
+          <canvas id="hold"></canvas>
+        </div>
       </div>
 
       <div>
@@ -129,6 +142,7 @@
           <tr><td><kbd>S</kbd> <kbd>&darr;</kbd></td><td>Move down</td></tr>
           <tr><td><kbd>W</kbd> <kbd>&uarr;</kbd></td><td>Drop to bottom</td></tr>
           <tr><td><kbd>J</kbd></td><td>Rotate</td></tr>
+          <tr><td><kbd>K</kbd></td><td>Hold / swap block</td></tr>
         </table>
       </div>
     </div>

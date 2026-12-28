@@ -15,12 +15,14 @@ keyboard and plays the sound effects.
 | `S` or `↓` | Move down one row |
 | `W` or `↑` | Drop to the bottom |
 | `J` | Rotate |
+| `K` | Hold the current block, or swap it with the held one |
 
 The game starts as soon as the page opens. Use the **Pause** / **Start** button to
 pause and resume, and **Restart** to clear the board and score.
 
 The board is 10 columns by 30 rows, and blocks fall one row per second. The next
-block is shown beside the board.
+block and the held block are shown beside the board. A swapped-in
+block takes the position of the current one.
 
 ## Scoring
 

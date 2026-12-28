@@ -31,6 +31,7 @@ pub struct Game {
     matrix: Vec<Vec<Cell>>,
     current: Block,
     next: Block,
+    hold: Option<BlockTypes>,
 
     play_clean_audio: u8,
     game_over: bool,
@@ -71,7 +72,10 @@ struct Block {
 impl Block {
     fn random(x0: i32) -> Block {
         let r = Math::floor(Math::random() * 7.0) as usize;
-        let t = [I, J, L, O, S, T, Z][r];
+        Block::new([I, J, L, O, S, T, Z][r], x0)
+    }
+
+    fn new(t: BlockTypes, x0: i32) -> Block {
         let coords = match t {
             I => [(x0, 4), (x0, 3), (x0, 2), (x0, 1)],
             J => [(x0 + 1, 3), (x0 + 1, 2), (x0 + 1, 1), (x0, 1)],
@@ -81,13 +85,21 @@ impl Block {
             T => [(x0, 2), (x0 + 1, 2), (x0 + 2, 2), (x0 + 1, 1)],
             Z => [(x0, 2), (x0 + 1, 2), (x0 + 1, 1), (x0 + 2, 1)],
         };
-        let color_code = (r + 1) as u8;
         Block {
             t,
             coords,
-            color_code,
+            color_code: t as u8,
         }
     }
+}
+
+// (top, left, bottom, right)
+fn bounds(coords: &Coords) -> (i32, i32, i32, i32) {
+    let mut b = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
+    for c in coords.iter() {
+        b = (b.0.min(c.0), b.1.min(c.1), b.2.max(c.0), b.3.max(c.1));
+    }
+    b
 }
 
 #[wasm_bindgen]
@@ -111,6 +123,7 @@ impl Game {
             ],
             current: Block::random(0),
             next: Block::random(0),
+            hold: None,
 
             play_clean_audio: 0,
             game_over: false,
@@ -258,6 +271,53 @@ impl Game {
         }
     }
 
+    // swap the current block with the held one, or with the next one if nothing is held
+    pub fn hold(&mut self) -> bool {
+        if self.game_over {
+            return false;
+        }
+
+        let new_block = match self.block_at_current(self.hold.unwrap_or(self.next.t)) {
+            Some(block) => block,
+            None => return false,
+        };
+
+        if self.hold.is_none() {
+            self.next = Block::random(0);
+        }
+        self.hold = Some(self.current.t);
+        self.current = new_block;
+
+        return true;
+    }
+
+    // a new block whose top left corner matches the current block, None if there is no room
+    fn block_at_current(&self, t: BlockTypes) -> Option<Block> {
+        let mut block = Block::new(t, 0);
+        let (top, left, _, _) = bounds(&self.current.coords);
+        let (new_top, new_left, new_bottom, new_right) = bounds(&block.coords);
+
+        // keep it inside the bottom and the right side of the board
+        let dx = (top - new_top).min(self.rows as i32 - 1 - new_bottom);
+        let dy = (left - new_left).min(self.cols as i32 - 1 - new_right);
+        for c in block.coords.iter_mut() {
+            c.0 += dx;
+            c.1 += dy;
+        }
+
+        // move up a little if it overlaps the stack
+        for _ in 0..=2 {
+            if self.can_move(&block.coords) {
+                return Some(block);
+            }
+            for c in block.coords.iter_mut() {
+                c.0 -= 1;
+            }
+        }
+
+        return None;
+    }
+
     pub fn drop(&mut self) {
         while self.move_down(1) {}
     }
@@ -355,6 +415,11 @@ impl Game {
     // return next block id, start from 1
     pub fn next_block(&self) -> u8 {
         return self.next.t as u8;
+    }
+
+    // return held block id, 0 if nothing is held
+    pub fn hold_block(&self) -> u8 {
+        return self.hold.map_or(0, |t| t as u8);
     }
 
     pub fn get_score(&self) -> u32 {

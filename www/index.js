@@ -22,6 +22,11 @@ dashboar_canvas.width = 4 * (CELL_SIZE + 2) + 2;
 dashboar_canvas.height = 4 * (CELL_SIZE + 2) + 2;
 const dashboard_ctx = dashboar_canvas.getContext('2d');
 
+const hold_canvas = document.getElementById('hold');
+hold_canvas.width = dashboar_canvas.width;
+hold_canvas.height = dashboar_canvas.height;
+const hold_ctx = hold_canvas.getContext('2d');
+
 const ctx = tetris_canvas.getContext('2d');
 
 const colors = {
@@ -152,10 +157,82 @@ document.addEventListener('keydown', (e) => {
       draw(1);
       music.fall();
       break;
+    case 'KeyK':
+      // don't keep swapping while the key is held down
+      if (!e.repeat && game.hold()) {
+        draw(0);
+        music.move();
+      }
+      break;
     default:
       break;
   }
 });
+
+function draw_preview(preview_ctx, block) {
+  preview_ctx.beginPath();
+  preview_ctx.clearRect(0, 0, preview_ctx.canvas.width, preview_ctx.canvas.height);
+
+  let coords = [];
+
+  // 0 is empty, then I, J, L, O, S, T, Z
+  switch (block) {
+    case 0:
+      break;
+    case 1:
+      coords = [1, 5, 9, 13];
+      break;
+    case 2:
+      coords = [1, 2, 6, 10];
+      break;
+    case 3:
+      coords = [1, 5, 9, 10];
+      break;
+    case 4:
+      coords = [5, 6, 9, 10];
+      break;
+    case 5:
+      coords = [5, 6, 8, 9];
+      break;
+    case 6:
+      coords = [4, 5, 6, 9];
+      break;
+    case 7:
+      coords = [4, 5, 9, 10];
+      break;
+    default:
+      console.log("wrong block, ", block);
+      break;
+  }
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const idx = row * 4 + col;
+
+      let found = false;
+      for (let i = 0; i < 4; i++) {
+        if (idx == coords[i]) {
+          found = true;
+        }
+      }
+
+      if (found) {
+        preview_ctx.fillStyle = colors[3];
+      } else {
+        preview_ctx.fillStyle = colors[0] || '#0000000';
+      }
+
+      preview_ctx.fillRect(
+        col * (CELL_SIZE + 2) + 2,
+        row * (CELL_SIZE + 2) + 2,
+        CELL_SIZE,
+        CELL_SIZE
+      );
+    }
+  }
+
+  preview_ctx.stroke();
+}
 
 function draw(step) {
   const screenPtr = game.draw(step);
@@ -181,69 +258,8 @@ function draw(step) {
 
   ctx.stroke();
 
-  // dashboard 
-  dashboard_ctx.beginPath();
-  dashboard_ctx.clearRect(0, 0, dashboar_canvas.width, dashboar_canvas.height);
-
-  const next_block = game.next_block();
-  let coords = [];
-
-  // I, J, L, O, S, T, Z,
-  switch (next_block) {
-    case 1:
-      coords = [1, 5, 9, 13];
-      break;
-    case 2:
-      coords = [1, 2, 6, 10];
-      break;
-    case 3:
-      coords = [1, 5, 9, 10];
-      break;
-    case 4:
-      coords = [5, 6, 9, 10];
-      break;
-    case 5:
-      coords = [5, 6, 8, 9];
-      break;
-    case 6:
-      coords = [4, 5, 6, 9];
-      break;
-    case 7:
-      coords = [4, 5, 9, 10];
-      break;
-    default:
-      console.log("wrong block, ", next_block);
-      break;
-  }
-
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 4; col++) {
-      const idx = row * 4 + col;
-
-      let found = false;
-      for (let i = 0; i < 4; i++) {
-        if (idx == coords[i]) {
-          found = true;
-        }
-      }
-
-      if (found) {
-        dashboard_ctx.fillStyle = colors[3];
-      } else {
-        dashboard_ctx.fillStyle = colors[0] || '#0000000';
-      }
-
-      dashboard_ctx.fillRect(
-        col * (CELL_SIZE + 2) + 2,
-        row * (CELL_SIZE + 2) + 2,
-        CELL_SIZE,
-        CELL_SIZE
-      );
-    }
-  }
-
-  dashboard_ctx.stroke();
-  // end dashboard
+  draw_preview(dashboard_ctx, game.next_block());
+  draw_preview(hold_ctx, game.hold_block());
 
 
   // play clean audio

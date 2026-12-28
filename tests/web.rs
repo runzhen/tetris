@@ -85,8 +85,82 @@ fn game_stops_when_the_stack_reaches_the_top() {
         game.move_left();
         game.move_right();
         game.rotate();
+        assert!(!game.hold());
         game.drop();
         assert_eq!(screen(&mut game, 1), board);
         assert_eq!(game.next_block(), next);
+    }
+}
+
+// (row, col) of the top left corner of the filled cells
+fn top_left(cells: &[u8]) -> (usize, usize) {
+    let used = || (0..cells.len()).filter(|&i| cells[i] != 0);
+    (used().map(|i| i / COLS).min().unwrap(), used().map(|i| i % COLS).min().unwrap())
+}
+
+#[wasm_bindgen_test]
+fn hold_swaps_blocks_at_the_current_position() {
+    let mut game = Game::new(ROWS, COLS);
+    game.move_down(5);
+    game.move_right();
+    let first = screen(&mut game, 0);
+    let first_id = *first.iter().find(|&&c| c != 0).unwrap();
+    let second_id = game.next_block();
+    assert_eq!(game.hold_block(), 0);
+
+    assert!(game.hold());
+    assert_eq!(game.hold_block(), first_id);
+    let second = screen(&mut game, 0);
+    assert_eq!(second.iter().filter(|&&c| c == second_id).count(), 4);
+    assert_eq!(top_left(&second), top_left(&first));
+
+    let next = game.next_block();
+    assert!(game.hold());
+    assert_eq!(game.hold_block(), second_id);
+    assert_eq!(game.next_block(), next);
+    assert_eq!(screen(&mut game, 0), first);
+}
+
+#[wasm_bindgen_test]
+fn hold_works_next_to_the_walls_and_the_floor() {
+    // Blocks are random, so play enough games to cover every pair of shapes.
+    for i in 0..1000 {
+        let mut game = Game::new(ROWS, COLS);
+        if i % 2 == 0 {
+            game.rotate();
+        }
+        for _ in 0..COLS {
+            if i % 4 < 2 {
+                game.move_right();
+            } else {
+                game.move_left();
+            }
+        }
+        // stop on the last row, before the block settles
+        while screen(&mut game, 0)[(ROWS - 1) * COLS..].iter().all(|&c| c == 0) {
+            game.move_down(1);
+        }
+
+        assert!(game.hold());
+        assert_eq!(filled(&screen(&mut game, 0)), 4);
+        assert!(game.hold());
+        assert_eq!(filled(&screen(&mut game, 0)), 4);
+    }
+}
+
+#[wasm_bindgen_test]
+fn held_block_never_overlaps_the_stack() {
+    for _ in 0..200 {
+        let mut game = Game::new(ROWS, COLS);
+        while !game.is_game_over() {
+            // step down one row at a time, swapping next to and on top of the stack
+            while game.move_down(1) {
+                game.hold();
+                assert_eq!(filled(&screen(&mut game, 0)) % 4, 0);
+                if !game.move_down(1) {
+                    break;
+                }
+            }
+        }
     }
 }
