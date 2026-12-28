@@ -32,6 +32,7 @@ pub struct Game {
     current: Block,
     next: Block,
     hold: Option<BlockTypes>,
+    hold_used: bool,
 
     play_clean_audio: u8,
     game_over: bool,
@@ -124,6 +125,7 @@ impl Game {
             current: Block::random(0),
             next: Block::random(0),
             hold: None,
+            hold_used: false,
 
             play_clean_audio: 0,
             game_over: false,
@@ -244,6 +246,7 @@ impl Game {
 
             self.current = self.next;
             self.next = Block::random(0);
+            self.hold_used = false;
         }
     }
 
@@ -272,8 +275,9 @@ impl Game {
     }
 
     // swap the current block with the held one, or with the next one if nothing is held
+    // only once until a block settles
     pub fn hold(&mut self) -> bool {
-        if self.game_over {
+        if self.game_over || self.hold_used {
             return false;
         }
 
@@ -286,6 +290,7 @@ impl Game {
             self.next = Block::random(0);
         }
         self.hold = Some(self.current.t);
+        self.hold_used = true;
         self.current = new_block;
 
         return true;

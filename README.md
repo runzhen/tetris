@@ -21,8 +21,9 @@ The game starts as soon as the page opens. Use the **Pause** / **Start** button 
 pause and resume, and **Restart** to clear the board and score.
 
 The board is 10 columns by 30 rows, and blocks fall one row per second. The next
-block and the held block are shown beside the board. A swapped-in
-block takes the position of the current one.
+block and the held block are shown beside the board. A
+swapped-in block takes the position of the current one. You can swap only once until
+the block lands.
 
 ## Scoring
 

@@ -114,11 +114,20 @@ fn hold_swaps_blocks_at_the_current_position() {
     assert_eq!(second.iter().filter(|&&c| c == second_id).count(), 4);
     assert_eq!(top_left(&second), top_left(&first));
 
+    // only one swap is allowed until the block settles
+    assert!(!game.hold());
+    assert_eq!(game.hold_block(), first_id);
+    assert_eq!(screen(&mut game, 0), second);
+
+    let third_id = game.next_block();
+    game.drop();
+    game.move_down(5);
     let next = game.next_block();
     assert!(game.hold());
-    assert_eq!(game.hold_block(), second_id);
+    assert_eq!(game.hold_block(), third_id);
     assert_eq!(game.next_block(), next);
-    assert_eq!(screen(&mut game, 0), first);
+    let falling = screen(&mut game, 0)[..20 * COLS].to_vec();
+    assert_eq!(falling.iter().filter(|&&c| c == first_id).count(), 4);
 }
 
 #[wasm_bindgen_test]
@@ -143,8 +152,6 @@ fn hold_works_next_to_the_walls_and_the_floor() {
 
         assert!(game.hold());
         assert_eq!(filled(&screen(&mut game, 0)), 4);
-        assert!(game.hold());
-        assert_eq!(filled(&screen(&mut game, 0)), 4);
     }
 }
 
@@ -152,14 +159,18 @@ fn hold_works_next_to_the_walls_and_the_floor() {
 fn held_block_never_overlaps_the_stack() {
     for _ in 0..200 {
         let mut game = Game::new(ROWS, COLS);
-        while !game.is_game_over() {
-            // step down one row at a time, swapping next to and on top of the stack
-            while game.move_down(1) {
-                game.hold();
-                assert_eq!(filled(&screen(&mut game, 0)) % 4, 0);
+        // swap at different heights, including right on top of the stack
+        for depth in (0..ROWS).cycle().step_by(7) {
+            for _ in 0..depth {
                 if !game.move_down(1) {
                     break;
                 }
+            }
+            game.hold();
+            assert_eq!(filled(&screen(&mut game, 0)) % 4, 0);
+            game.drop();
+            if game.is_game_over() {
+                break;
             }
         }
     }
